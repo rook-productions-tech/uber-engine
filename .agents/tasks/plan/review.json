@@ -1,0 +1,152 @@
+{
+ "verdict": "APPROVED",
+ "pass": 10,
+ "priorFindings": {
+  "pass9": {
+   "closed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "unchanged": [],
+   "notes": {
+    "1": "Closed: §7.5 defines s0 = sInt from 0 at the press (or stop sample under carry on) and h0 = hStart + sInt × tempoGuess / (60 × sampleRate); §6.6 clears identities and rebases the last emitted index by sNew − sOld at a driver change; §14.4 adds 19 ms and 21 ms cases. The press block s0 detail is pass-10 NIT 1.",
+    "2": "Closed: §13.3 labels 2 plus the conductor as the plan's reading; §19 D3 asks whether the conductor counts; §10.1 qualified.",
+    "3": "Closed: §21.2 P5 uses k·L + x in a pattern without a conductor loop.",
+    "4": "Closed: \"probably\" kept in §13.2; confirmation after the M7 audition in §19 D3.",
+    "5": "Closed: guess kept since the processor was created, across setActive; D29 asks about saving it in state.",
+    "6": "Closed: M9 Needs reads \"D22 decided; D3's decided part, ...\".",
+    "7": "Closed: §9.3 makes PRMS authoritative, MAPN defaults a missing parameter.",
+    "8": "Closed: §6.8 gives the shift per stream kind and unit.",
+    "9": "Closed: \"the start of the conductor's sixth bar (its fifth repeat)\" in §6.3, §10.4, §14.3."
+   }
+  },
+  "pass8": {
+   "closed": [
+    1
+   ],
+   "unchanged": [],
+   "notes": {
+    "1": "Closed: §10.4 uses the reviewer's sentence for a once entry's table (one traversal; the same lookup, k = 0 under Restart, any k under Continue; ends at hAnchor + (k + 1)·T), with the lookup sentence before it and the forever-loop case covered."
+   }
+  },
+  "pass7": {
+   "closed": [
+    1,
+    2,
+    3
+   ],
+   "unchanged": [],
+   "notes": {
+    "1": "Closed in pass 8; §10.4 T lookup intact.",
+    "2": "Closed in pass 8; A43 and M3 wording intact.",
+    "3": "Closed in pass 8; §8 deferred stores intact."
+   }
+  },
+  "pass6": {
+   "closed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "unchanged": [],
+   "notes": {
+    "4": "Superseded by Reuben's D23 decision (revision 5): whole-pattern repeats continue without a conductor loop."
+   }
+  },
+  "pass5": {
+   "closed": [
+    1,
+    2
+   ],
+   "unchanged": []
+  },
+  "pass4": {
+   "closed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "unchanged": [],
+   "notes": {
+    "3": "Superseded by Reuben's restart rule (§6.3)."
+   }
+  },
+  "pass3": {
+   "closed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "unchanged": []
+  },
+  "pass2": {
+   "closed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "unchanged": []
+  },
+  "pass1": {
+   "closed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "unchanged": []
+  }
+ },
+ "presetCoverage": {
+  "etudesLibrarySearchableCategorised": "covered (§10.1, bundled selection within each product's stream limit, Übergate under the prototype's reading with the conductor question open in D3; parity over all 70)",
+  "factoryUserVstpresetPerProduct": "covered (§10.2, §10.3)",
+  "noteToPatternMapping": "covered (§10.4: hold, latch, last-note priority with hand-back, release, input quantise, Restart or Continue per entry; the internal clock while stopped, §7.5; Übertap D26)",
+  "crossProductSharing": "covered (§10.5, D16)",
+  "openPresetBehaviourAsDecisions": "covered (§10.6: D10, D15, D16, D17, D18, D20, D24, D26, D27, D28, D29)"
+ },
+ "findings": [
+  {
+   "id": 1,
+   "severity": "NIT",
+   "location": "§7.5 \"The clock\" and the carry-on bullet",
+   "summary": "\"sInt starts at 0 at the press and advances by numSamples per block\" implies the press block's s0 is −offset but does not say so; an implementer could set s0 = 0 at that block's start and shift the run by the offset. Fix: add \"In the block that holds the press (or the stop sample under carry on), s0 = −offset, so sInt is 0 exactly at the press; each later block's s0 is the previous one plus its numSamples.\""
+  }
+ ],
+ "reviewDoc": "/Users/reuben/repos/personal/uber_engine/.agents/tasks/plan/review.md"
+}

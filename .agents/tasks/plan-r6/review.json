@@ -1,0 +1,28 @@
+{
+  "verdict": "APPROVED",
+  "pass": 1,
+  "priorFindings": {
+    "pass10": {
+      "closed": [1],
+      "unchanged": [],
+      "notes": {
+        "1": "Closed: §7.5 states s0 = −offset in the press (or stop) block and each later block's s0 as the previous plus numSamples; h0 written from s0."
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": 1,
+      "severity": "NIT",
+      "location": "§2.5 D25 row, §2.6 D28 row, §19 intro, §21.4 closing paragraph",
+      "summary": "Summaries of D28's open part name only Continue while stopped (and sometimes the trial points), while §19 D28 also keeps open whether input quantise rounds the restart at a transport start. Fix: use one phrase everywhere: \"D28 stays open on what Continue means while stopped, whether input quantise rounds the restart at a transport start, and, after the M7 trial, the stop behaviour and the note-offs at the stop (§19 D28)\"."
+    },
+    {
+      "id": 2,
+      "severity": "NIT",
+      "location": "§14.4 transport-start case, §13.2 \"Lining up\", §14.8, §17 M7",
+      "summary": "\"First attack at the start sample\" / \"starts where the transport started\" ignore §6.6's kept guard index: a stream whose last internal-clock event fell under 20 ms before the start has its step-one attack dropped (the 19 ms case). Fix: add \"unless the 20 ms guard drops it (§6.6, the 19 ms case)\" in §14.4 and §13.2; if the downbeat must always sound, that is a D28 question, not a plan change."
+    }
+  ],
+  "reviewDoc": "/Users/reuben/repos/personal/uber_engine/.agents/tasks/plan-r6/review.md"
+}
