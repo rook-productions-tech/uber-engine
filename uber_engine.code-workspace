@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../ubernome"
+		},
+		{
+			"path": "../ubersub"
+		}
+	],
+	"settings": {}
+}
