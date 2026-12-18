@@ -207,11 +207,13 @@ TEST (format_block_line)
     b.outputEvents[0].sampleOffset = 10;
     b.outputEvents[0].pitch = 62;
     b.outputEvents[0].velocity = 0.75f;
+    b.outputList = 1;
+    b.outputAddsFailed = 0;
 
     const std::string expected =
         "7\t2\t1\t1\trealtime\t32\t64\t0x00000602\tPlaying|ProjectTimeMusicValid|TempoValid\t48000\t23990\t"
         "23990\t123456789\t0.5\t0\t0\t16\t120\t4\t4\t0\t0.25\t0\t1\t0\t"
-        "on@10 bus=0 ch=0 pitch=62 vel=0.5 ppq=0.5 flags=0x0001\t1\t0\t"
+        "on@10 bus=0 ch=0 pitch=62 vel=0.5 ppq=0.5 flags=0x0001\t1\t0\t1\t0\t"
         "on@10 bus=0 ch=0 pitch=62 vel=0.75 ppq=0 flags=0x0000";
     const std::string line = formatBlock (b);
     CHECK (line == expected);

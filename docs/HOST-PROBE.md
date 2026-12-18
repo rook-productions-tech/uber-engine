@@ -24,7 +24,7 @@ While `kPlaying` is set, the instrument emits a note-on at every project sample 
 - A playing block that does not continue the previous playing block (`projectTimeSamples` is not the previous one plus its `numSamples`: a seek, a cycle wrap, a restart elsewhere) ends a sounding note with a note-off at offset 0 first.
 - When the transport stops while a note sounds, the **Stop note-off** parameter decides what happens.
 
-The `out_events` column logs every event the instrument emitted, with its sample offset, so recorded positions can be compared with emitted ones.
+The `out_events` column logs every event the instrument emitted, with its sample offset, so recorded positions can be compared with emitted ones. `out_list` and `out_failed` say whether those events reached the host: an event in `out_events` was delivered only when `out_list` is `1` and `out_failed` is `0`.
 
 ## The Stop note-off parameter
 
@@ -79,7 +79,10 @@ Every other line is one `process` call, tab-separated:
 | `main_in_peak`, `aux_in_peak` | Effect: the block's peak of the main input and of the side-chain input (0 for the instrument). |
 | `in_count`, `in_dropped` | Input events stored (up to 32) and events past 32 that were only counted. |
 | `in_events` | The input events, `; `-separated, each `<type>@<sampleOffset> bus=<b> ch=<c> pitch=<p> vel=<v> ppq=<ppqPosition> flags=0x<flags>`; `-` when none. Types: `on`, `off`, `polypressure` (vel holds the pressure), `data`, `noteexpvalue`, `noteexptext`, `noteexpint`, `chord`, `scale`, `midiccout`. `ch` and `pitch` are -1 for events without them. `flags=0x0001` is `kIsLive`. |
-| `out_count`, `out_dropped`, `out_events` | The events the instrument emitted (up to 8 per block), in the same form. |
+| `out_count`, `out_dropped` | Events the instrument emitted (up to 8 stored per block) and events past 8 that were only counted. |
+| `out_list` | `1` when the host gave the block an output event list (`ProcessData::outputEvents`), `0` when not. With `0`, none of the block's `out_events` reached the host. The effect has no event output, so it is expected to show `0`. |
+| `out_failed` | Emitted events the host's output list refused (`addEvent` did not return `kResultOk`). |
+| `out_events` | The emitted events, in the same form as `in_events`. |
 
 Doubles are written with `%.17g`, so values round-trip exactly. To read a log in a terminal: `column -t -s $'\t' < file.tsv | less -S`, or `cut -f1,7-11 file.tsv` for the timeline columns.
 

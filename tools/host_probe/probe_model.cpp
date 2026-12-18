@@ -160,7 +160,7 @@ std::string formatHeader ()
            "continuous_time_samples\tsystem_time\tproject_time_music\tbar_position_music\t"
            "cycle_start_music\tcycle_end_music\ttempo\ttime_sig_numerator\ttime_sig_denominator\t"
            "samples_to_next_clock\tmain_in_peak\taux_in_peak\tin_count\tin_dropped\tin_events\t"
-           "out_count\tout_dropped\tout_events";
+           "out_count\tout_dropped\tout_list\tout_failed\tout_events";
 }
 
 std::string formatBlock (const ProbeBlock& b)
@@ -214,7 +214,8 @@ std::string formatBlock (const ProbeBlock& b)
     appendDouble (out, b.auxInPeak);
     appendf (out, "\t%" PRIu32 "\t%" PRIu32 "\t", b.inputEventCount, b.inputEventsDropped);
     appendEvents (out, b.inputEvents, b.inputEventCount < kMaxInputEvents ? b.inputEventCount : kMaxInputEvents);
-    appendf (out, "\t%" PRIu32 "\t%" PRIu32 "\t", b.outputEventCount, b.outputEventsDropped);
+    appendf (out, "\t%" PRIu32 "\t%" PRIu32 "\t%" PRId32 "\t%" PRIu32 "\t", b.outputEventCount,
+             b.outputEventsDropped, b.outputList, b.outputAddsFailed);
     appendEvents (out, b.outputEvents,
                   b.outputEventCount < kMaxOutputEvents ? b.outputEventCount : kMaxOutputEvents);
     return out;

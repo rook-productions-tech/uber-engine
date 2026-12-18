@@ -51,7 +51,7 @@ struct ProbeEvent
     double ppqPosition;
 };
 
-constexpr std::uint32_t kProbeBlockVersion = 1;
+constexpr std::uint32_t kProbeBlockVersion = 2;
 constexpr std::uint32_t kMaxInputEvents = 32;
 constexpr std::uint32_t kMaxOutputEvents = 8;
 
@@ -93,6 +93,8 @@ struct ProbeBlock
 
     std::uint32_t outputEventCount;
     std::uint32_t outputEventsDropped;
+    std::int32_t outputList;         // 1 when ProcessData::outputEvents was given, 0 when not
+    std::uint32_t outputAddsFailed;  // emitted events the host's list refused (addEvent not kResultOk)
     ProbeEvent outputEvents[kMaxOutputEvents];
 };
 static_assert (std::is_trivially_copyable<ProbeBlock>::value, "ProbeBlock is copied as bytes");

@@ -183,6 +183,7 @@ tresult PLUGIN_API Processor::process (ProcessData& data)
     block_.processMode = data.processMode;
     block_.symbolicSampleSize = data.symbolicSampleSize;
     block_.numSamples = data.numSamples;
+    block_.outputList = data.outputEvents ? 1 : 0;
 
     recordContext (data);
     recordInputEvents (data.inputEvents);
@@ -349,7 +350,8 @@ void Processor::runPattern (ProcessData& data)
             e.noteOff.velocity = p.velocity;
             e.noteOff.noteId = -1;
         }
-        data.outputEvents->addEvent (e);
+        if (data.outputEvents->addEvent (e) != kResultOk)
+            ++block_.outputAddsFailed;
     }
 }
 
