@@ -2,7 +2,7 @@
 
 A shared rhythm engine, ported from Übernome's web engine to C++17, and the VST3 plug-ins built on it: Übernome (the metronome), the sequencer, Übergate (a trance gate) and Übertap (a tap delay). Built directly on the Steinberg VST3 SDK, with no other dependencies.
 
-Status: **M0 in progress.** The repository, the SDK submodule, the CMake skeleton, the test runner, two empty scaffolding plug-ins and the reference export are in. The host-probe plug-in comes next. No engine code exists yet. The plan is in [docs/PLAN.md](docs/PLAN.md) (revision 6, approved), the feasibility study in [docs/FEASIBILITY.md](docs/FEASIBILITY.md) and the brief in [Resources/Ubernome_Engine_Design.md](Resources/Ubernome_Engine_Design.md).
+Status: **M0 in progress.** The repository, the SDK submodule, the CMake skeleton, the test runner, two empty scaffolding plug-ins, the host-probe plug-in and the reference export are in. What remains of M0 is Reuben's probe checklist in Cubase ([docs/HOST-PROBE.md](docs/HOST-PROBE.md)). No engine code exists yet. The plan is in [docs/PLAN.md](docs/PLAN.md) (revision 6, approved), the feasibility study in [docs/FEASIBILITY.md](docs/FEASIBILITY.md) and the brief in [Resources/Ubernome_Engine_Design.md](Resources/Ubernome_Engine_Design.md).
 
 ## Requirements (macOS)
 
@@ -28,18 +28,21 @@ Each plug-in build:
 
 In a worktree, configure with `-DSMTG_CREATE_PLUGIN_LINK=OFF`, so that the links keep pointing at the main checkout (AGENTS.md).
 
-The tests today are `ids-tests` (every class FUID is distinct and none is Übersub's) and the two validator runs.
+The tests today are `ids-tests` (every class FUID is distinct and none is Übersub's), `probe-tests` (the host probe's test pattern, log line and log file, hand-derived) and the three validator runs.
 
 ## Plug-ins built
 
-The plan names the products, not the M0 plug-ins. These are scaffolding with temporary names, and they are removed or replaced when the first product target is built.
+The plan names the products, not the M0 plug-ins. These are scaffolding and tools with temporary names; the empty plug-ins are removed or replaced when the first product target is built.
 
 | Target and bundle | Class display name | Category | Bundle identifier | Source folder |
 |---|---|---|---|---|
 | `UberEmptyInstrument` → `build/VST3/Release/UberEmptyInstrument.vst3` | Über Empty Instrument | `Instrument` | `com.reubendurham.uber-empty-instrument` | `products/empty_instrument/` |
 | `UberEmptyEffect` → `build/VST3/Release/UberEmptyEffect.vst3` | Über Empty Effect | `Fx` | `com.reubendurham.uber-empty-effect` | `products/empty_effect/` |
+| `UberHostProbe` → `build/VST3/Release/UberHostProbe.vst3` | Über Probe Instrument; Über Probe Effect | `Instrument`; `Fx` | `com.reubendurham.uber-host-probe` | `tools/host_probe/` |
 
-Both are linked as `~/Library/Audio/Plug-Ins/VST3/<Target>.vst3`. The instrument has a stereo output and a MIDI input, and writes silence. The effect has a stereo input and output and a MIDI input, and passes its input through. Neither has parameters or saved state.
+All three are linked as `~/Library/Audio/Plug-Ins/VST3/<Target>.vst3`. The empty instrument has a stereo output and a MIDI input, and writes silence. The empty effect has a stereo input and output and a MIDI input, and passes its input through. Neither has parameters or saved state.
+
+The host probe records what the host gives each `process` call (`ProcessContext`, input events with sample offsets, input peaks) and sends it through the data exchange to its controller, which writes one TSV line per block on the main thread to `~/Library/Logs/UberEngine/HostProbe/<shape>-<YYYYMMDD-HHMMSS>-<pid>-<n>.tsv`. The probe instrument also emits a test note pattern at known sample offsets on its MIDI output. One parameter, "Stop note-off"; no saved state. [docs/HOST-PROBE.md](docs/HOST-PROBE.md) describes the shapes, the pattern, every log column and the M0 checklist for Cubase.
 
 ## VST3 SDK
 
@@ -60,10 +63,11 @@ Writes `reference/ubernome-known-good/` (git-ignored, never edited) from Überno
 | `CMakeLists.txt` | The one build: SDK, `uber_add_vst3`, the plug-ins and the tests |
 | `products/empty_instrument/`, `products/empty_effect/` | M0 scaffolding plug-ins: IDs, version, processor, controller, factory |
 | `resource/Info.plist.in` | Bundle Info.plist template (display name filled per target) |
-| `tests/` | The minimal runner (`test.h`, `test_main.cpp`) and `plugins/test_ids.cpp`, run by `ctest` |
+| `tests/` | The minimal runner (`test.h`, `test_main.cpp`), `plugins/test_ids.cpp` and `tools/test_host_probe.cpp`, run by `ctest` |
+| `tools/host_probe/` | The host probe: pure model and log file (`probe_model`, `probe_log`, the `uber_probe_model` library) and the plug-in glue (IDs, version, processor, controller, factory) |
 | `tools/reference/` | `export.sh`, the frozen reference export |
 | `external/vst3sdk/` | Steinberg VST3 SDK submodule, pinned to `v3.8.1_build_84` |
-| `docs/` | Plan and feasibility study |
+| `docs/` | Plan, feasibility study and the host-probe guide (`HOST-PROBE.md`) |
 | `Resources/` | Brief (read only) |
 | `.agents/tasks/plan/`, `.agents/tasks/plan-r6/` | The planning record PLAN.md cites |
 | `reference/` | Git-ignored frozen Übernome export |

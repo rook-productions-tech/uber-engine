@@ -4,6 +4,7 @@
 
 #include "empty_effect/ids.h"
 #include "empty_instrument/ids.h"
+#include "host_probe/ids.h"
 
 #include <cstddef>
 
@@ -22,6 +23,10 @@ const Named kOurs[] = {
     {"UberEmptyInstrument controller", &UberEmptyInstrument::kControllerUID},
     {"UberEmptyEffect processor", &UberEmptyEffect::kProcessorUID},
     {"UberEmptyEffect controller", &UberEmptyEffect::kControllerUID},
+    {"UberHostProbe instrument processor", &UberHostProbe::kInstrumentProcessorUID},
+    {"UberHostProbe instrument controller", &UberHostProbe::kInstrumentControllerUID},
+    {"UberHostProbe effect processor", &UberHostProbe::kEffectProcessorUID},
+    {"UberHostProbe effect controller", &UberHostProbe::kEffectControllerUID},
 };
 
 // Übersub's released IDs, copied from /Users/reuben/repos/personal/ubersub/plugin/ids.h

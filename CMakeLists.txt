@@ -153,6 +153,33 @@ uber_add_vst3(UberEmptyEffect
         products/empty_effect/factory.cpp
 )
 
+# --- Host probe (M0 tool) -----------------------------------------------------
+# One bundle, two classes (Über Probe Instrument, Über Probe Effect). The pure
+# model and the log file are a library of their own, so uber_probe_tests can
+# test them without the SDK.
+add_library(uber_probe_model STATIC
+    tools/host_probe/probe_model.h
+    tools/host_probe/probe_model.cpp
+    tools/host_probe/probe_log.h
+    tools/host_probe/probe_log.cpp
+)
+target_compile_features(uber_probe_model PUBLIC cxx_std_17)
+target_compile_options(uber_probe_model PRIVATE ${UBER_WARNINGS})
+set_target_properties(uber_probe_model PROPERTIES POSITION_INDEPENDENT_CODE ON)
+uber_add_vst3(UberHostProbe
+    BUNDLE_ID "com.reubendurham.uber-host-probe"
+    DISPLAY_NAME "Über Host Probe"
+    SOURCES
+        tools/host_probe/ids.h
+        tools/host_probe/version.h
+        tools/host_probe/processor.h
+        tools/host_probe/processor.cpp
+        tools/host_probe/controller.h
+        tools/host_probe/controller.cpp
+        tools/host_probe/factory.cpp
+)
+target_link_libraries(UberHostProbe PRIVATE uber_probe_model)
+
 # --- Tests --------------------------------------------------------------------
 # Class IDs: every FUID in every ids.h is distinct, and none is Übersub's.
 add_executable(uber_ids_tests
@@ -160,7 +187,7 @@ add_executable(uber_ids_tests
     tests/test_main.cpp
     tests/plugins/test_ids.cpp
 )
-target_include_directories(uber_ids_tests PRIVATE products)
+target_include_directories(uber_ids_tests PRIVATE products tools)
 target_link_libraries(uber_ids_tests PRIVATE pluginterfaces)
 if(SMTG_MAC)
     # pluginterfaces' FUID::generate calls CoreFoundation.
@@ -168,3 +195,14 @@ if(SMTG_MAC)
 endif()
 target_compile_options(uber_ids_tests PRIVATE ${UBER_WARNINGS})
 add_test(NAME ids-tests COMMAND uber_ids_tests)
+
+# Host probe model: test pattern, block record and log line, log file.
+add_executable(uber_probe_tests
+    tests/test.h
+    tests/test_main.cpp
+    tests/tools/test_host_probe.cpp
+)
+target_include_directories(uber_probe_tests PRIVATE tools)
+target_link_libraries(uber_probe_tests PRIVATE uber_probe_model)
+target_compile_options(uber_probe_tests PRIVATE ${UBER_WARNINGS})
+add_test(NAME probe-tests COMMAND uber_probe_tests)

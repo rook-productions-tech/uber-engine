@@ -2,7 +2,7 @@
 
 Notes for coding agents working on Über Engine. Read [README.md](README.md) for the build, [docs/PLAN.md](docs/PLAN.md) for the approved plan (revision 6: the source of truth for scope, layers, milestones and decisions), [docs/FEASIBILITY.md](docs/FEASIBILITY.md) for the study behind it, and [Resources/Ubernome_Engine_Design.md](Resources/Ubernome_Engine_Design.md) for the brief. Sibling projects for context only: `/Users/reuben/repos/personal/ubernome` (the web app whose engine is being ported) and `/Users/reuben/repos/personal/ubersub` (the VST3 plug-in whose build and conventions this repository copies). Never import from or edit them.
 
-The repository is at milestone M0 (PLAN §17): the CMake skeleton, the SDK submodule, the test runner, two empty scaffolding plug-ins and the reference export. Engine, host, shell, UI and product code do not exist yet; the rules below that mention them apply from the milestone that adds them.
+The repository is at milestone M0 (PLAN §17): the CMake skeleton, the SDK submodule, the test runner, two empty scaffolding plug-ins, the host-probe plug-in (`tools/host_probe/`, [docs/HOST-PROBE.md](docs/HOST-PROBE.md)) and the reference export. Engine, host, shell, UI and product code do not exist yet; the rules below that mention them apply from the milestone that adds them.
 
 ## House rules (PLAN §16)
 
@@ -16,7 +16,7 @@ The repository is at milestone M0 (PLAN §17): the CMake skeleton, the SDK submo
 - **Permanent IDs.**
   - Each product's class FUIDs and parameter IDs never change, are never reused, and new parameters default to the old sound. Stream parameters use reserved ID blocks per stream slot.
   - Every FUID is generated with its own `uuidgen` call and written from that output. Never copy Übersub's IDs; `ids-tests` refuses them and any duplicate. A new `ids.h` is added to `tests/plugins/test_ids.cpp`.
-  - The M0 scaffolding plug-ins have their own FUIDs; a product never takes them.
+  - The M0 scaffolding plug-ins and the host probe have their own FUIDs; a product never takes them.
 - **State** is the versioned chunk container (PLAN §9.3): readers skip unknown chunks and default missing ones.
 - **Click safety** as Übersub: minimum attack 1 ms and release 2 ms, continuous parameters smoothed, flush rules per product (PLAN §7.4).
 - **Portability** as Übersub:
@@ -40,8 +40,11 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release   # configure (once)
 cmake --build build                                       # build, sign, validate, link into ~/Library/Audio/Plug-Ins/VST3
 ctest --test-dir build --output-on-failure                # validators + unit tests
 build/bin/Release/uber_ids_tests [substring]              # class ID tests directly, optionally filtered
+build/bin/Release/uber_probe_tests [substring]            # host-probe model tests (pattern, log line, log file)
 lipo -info build/VST3/Release/UberEmptyInstrument.vst3/Contents/MacOS/UberEmptyInstrument   # expect x86_64 arm64
 lipo -info build/VST3/Release/UberEmptyEffect.vst3/Contents/MacOS/UberEmptyEffect           # expect x86_64 arm64
+lipo -info build/VST3/Release/UberHostProbe.vst3/Contents/MacOS/UberHostProbe               # expect x86_64 arm64
+ls ~/Library/Logs/UberEngine/HostProbe/                   # the probe's logs (written in Cubase, never committed)
 bash tools/reference/export.sh                            # write reference/ubernome-known-good from Übernome's tag
 ```
 
