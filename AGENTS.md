@@ -75,4 +75,4 @@ This machine is an Intel Mac. The arm64 slice is built but can't be run here. Cu
 - No AI-attribution footer.
 - Stage files by name (never `git add -A` or `.`).
 - Commit as `Reuben <rook.productions@gmail.com>` (set in the repo-local git config).
-- Never push without being asked. The repository has no remote.
+- Never push without being asked. The remote is `origin`, `https://github.com/rook-productions-tech/uber-engine`, branch `main`.
