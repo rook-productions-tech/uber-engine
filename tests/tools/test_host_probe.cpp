@@ -30,6 +30,15 @@ bool isEvent (const ProbeEvent& e, std::uint16_t type, std::int32_t offset, std:
     return e.type == type && e.sampleOffset == offset && e.pitch == pitch && e.channel == 0 && e.bus == 0;
 }
 
+// Tab count of a log line: every line has as many tabs as the header.
+std::size_t tabs (const std::string& line)
+{
+    std::size_t n = 0;
+    for (char c : line)
+        n += c == '\t' ? 1 : 0;
+    return n;
+}
+
 TestPattern pattern48k ()
 {
     TestPattern pattern;
@@ -219,6 +228,36 @@ TEST (format_block_line)
     CHECK (line == expected);
     if (line != expected)
         std::fprintf (stderr, "  got:      %s\n  expected: %s\n", line.c_str (), expected.c_str ());
+    CHECK (tabs (line) == tabs (formatHeader ()));
+}
+
+TEST (format_block_line_without_context)
+{
+    // No ProcessContext: the 14 context columns (state to
+    // samples_to_next_clock) are "-", and the peaks keep their place after
+    // them. Offline, 512 samples, an effect block with peaks 0.5 and 0.25,
+    // no events, no output list.
+    ProbeBlock b {};
+    b.version = kProbeBlockVersion;
+    b.sequence = 3;
+    b.blocksDroppedBefore = 0;
+    b.setProcessingCalls = 2;
+    b.hasContext = 0;
+    b.processMode = 2;        // offline
+    b.symbolicSampleSize = 0; // 32
+    b.numSamples = 512;
+    b.mainInPeak = 0.5;
+    b.auxInPeak = 0.25;
+    b.outputList = 0;
+
+    const std::string expected = "3\t0\t2\t0\toffline\t32\t512\t"
+                                 "-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t-\t"
+                                 "0.5\t0.25\t0\t0\t-\t0\t0\t0\t0\t-";
+    const std::string line = formatBlock (b);
+    CHECK (line == expected);
+    if (line != expected)
+        std::fprintf (stderr, "  got:      %s\n  expected: %s\n", line.c_str (), expected.c_str ());
+    CHECK (tabs (line) == tabs (formatHeader ()));
 }
 
 TEST (probe_log_writes_lines_lazily)
