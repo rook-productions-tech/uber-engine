@@ -99,7 +99,10 @@ tresult PLUGIN_API Processor::connect (IConnectionPoint* other)
     {
         auto configCallback = [] (DataExchangeHandler::Config& config, const ProcessSetup&) {
             config.blockSize = static_cast<uint32> (sizeof (ProbeBlock));
-            config.numBlocks = 64;
+            // 512 blocks (about 0.75 MB): at 32-sample blocks and 48 kHz
+            // (1500 blocks/s) the queue holds a third of a second of blocks,
+            // so a slow main-thread dispatch does not drop lines.
+            config.numBlocks = 512;
             config.alignment = 32;
             config.userContextID = 0;
             return true;

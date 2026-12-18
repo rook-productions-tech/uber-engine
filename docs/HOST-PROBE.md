@@ -58,7 +58,7 @@ Every other line is one `process` call, tab-separated:
 | Column | Meaning |
 |---|---|
 | `seq` | Number of this `process` call in this instance, from 1. A gap in `seq` is blocks that were not logged; the next logged line's `dropped_before` counts them. |
-| `dropped_before` | Blocks not logged since the previous logged one, because the data-exchange queue (64 blocks) was full. |
+| `dropped_before` | Blocks not logged since the previous logged one, because the data-exchange queue (512 blocks) was full. |
 | `set_processing_calls` | How many times `setProcessing` has been called so far. |
 | `has_context` | `1` when `ProcessData::processContext` was given, `0` when not (the 14 context columns are then `-`). |
 | `process_mode` | `realtime`, `prefetch` (Cubase's ASIO-Guard is expected to show as this) or `offline` (export). |
